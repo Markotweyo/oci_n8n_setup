@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-8000}:8000"
+    environment:
+      DATABASE_PATH: /var/lib/trade-compliance-platform/trade_compliance.db
+      DATA_DIR: /source
+      AUTO_INGEST: "${AUTO_INGEST:-true}"
+      PORT: "8000"
+      WEB_CONCURRENCY: "1"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      FLASH_MODEL: "${FLASH_MODEL:-gemini-3.5-flash-lite}"
+      PRO_MODEL: "${PRO_MODEL:-gemini-helium}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}"
+    volumes:
+      - "${SOURCE_DATA_DIR:-../../export-control-etl}:/source:ro"
+      - trade_compliance_state:/var/lib/trade-compliance-platform
+
+volumes:
+  trade_compliance_state:
